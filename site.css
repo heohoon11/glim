@@ -1,0 +1,119 @@
+/* 글림 웹사이트 — 피그마 '글림 — 웹사이트' 02 Desktop 기준.
+   서체·색은 두 프로그램과 같은 /brand/glim.css (영문 OCR A, 한글 Noto Sans KR).
+   규칙: 배경색 없음(상단 파란 바만), 모서리 없음, /슬래시 OCR 제목, 왼쪽 정렬. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--glim-font); color: var(--glim-ink); background: #fff; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+:root { --pad: clamp(20px, 3.125vw, 54px); --line: #e4e3f0; }
+:focus-visible { outline: 2px solid var(--glim-blue); outline-offset: 2px; }
+
+/* ===== 상단 파란 바 ===== */
+.bar { height: 36px; background: var(--glim-blue); display: flex; align-items: center; padding: 0 var(--pad); }
+.bar .glim-logo i { width: 48px; height: 24px; }
+body.home .bar { height: 58px; }
+body.home .bar .glim-logo i { width: 54px; height: 27px; }
+
+/* ===== 메뉴 (호버 = 발표 색) ===== */
+.menu { display: flex; gap: 8px; flex-wrap: wrap; }
+.menu a { display: inline-block; font-size: 22px; line-height: 32px; padding: 4px 8px; transition: color .12s, background-color .12s; }
+.menu a[data-cat="home"]:hover, .menu a[data-cat="home"][aria-current] { background: var(--glim-blue); color: #fff; }
+.menu a[data-cat="about"]:hover, .menu a[data-cat="about"][aria-current] { background: var(--glim-purple); color: var(--glim-ink); }
+.menu a[data-cat="typefaces"]:hover, .menu a[data-cat="typefaces"][aria-current] { background: var(--glim-orange); color: var(--glim-ink); }
+/* 호버·현재 위치 = 발표 색 면(박스). 밝은 면(보라·주황·초록)엔 검정 글자, 진한 면(파랑·남색)엔 흰 글자 */
+.menu a[data-cat="program"]:hover, .menu a[data-cat="program"][aria-current] { background: var(--glim-green); color: var(--glim-ink); }
+.menu a[data-cat="archive"]:hover, .menu a[data-cat="archive"][aria-current] { background: var(--glim-navy); color: #fff; }
+
+/* 하위 페이지 머리: 왼쪽 현재 위치, 오른쪽 메뉴 */
+.subhead { display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; flex-wrap: wrap; padding: 72px var(--pad) 8px; }
+.where { font-size: 22px; line-height: 32px; }
+
+/* ===== Home (스케치 배치) ===== */
+.hero { position: relative; height: max(560px, calc(100vw * 1029 / 1728)); overflow: hidden; }
+.hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.hero .outlines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+.hero .menu, .hero .title { z-index: 2; }
+.hero .outlines path { fill: none; stroke: var(--glim-blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+/* 메인만: 영상 위 메뉴는 흰 사각형 위에, 나머지 글자는 밝은 회색 */
+.hero .menu { position: absolute; left: calc(var(--pad) - 20px); top: 17px; flex-direction: column; align-items: flex-start; width: fit-content; background: #fff; padding: 12px; }
+.hero .title { position: absolute; right: var(--pad); top: 32px; width: min(439px, 46vw); text-align: right; background: transparent; color: #d9d8e0; }
+.hero .title .glim { font-size: 48px; line-height: 56px; }
+.hero .title .tag { font-size: 14px; line-height: 20px; margin-top: 12px; }
+
+/* ===== 공통 섹션 ===== */
+.sec { padding: 96px var(--pad) 32px; }
+.sec > h2 { font-size: 22px; line-height: 32px; font-weight: 400; margin-bottom: 24px; }
+.ko-display { font-size: 56px; line-height: 72px; font-weight: 700; letter-spacing: -1px; }
+.lead { font-size: 24px; line-height: 38px; font-weight: 500; letter-spacing: -0.5px; max-width: 880px; }
+.small { font-size: 14px; line-height: 22px; color: #6f6d82; }
+
+/* 바로가기 (스크롤해도 위에 붙음) */
+.jump { position: sticky; top: 0; z-index: 5; background: #fff; display: flex; gap: 4px; overflow-x: auto; padding: 12px var(--pad); border-top: 1px solid var(--glim-ink); border-bottom: 1px solid var(--glim-ink); }
+.jump a { font-size: 16px; line-height: 24px; padding: 8px 10px; white-space: nowrap; }
+.jump a:hover { color: var(--glim-blue); }
+.jump a.on { background: var(--glim-blue); color: #fff; }
+[id] { scroll-margin-top: 72px; }
+
+/* 버튼 (모서리 없음) */
+.btn { display: inline-flex; align-items: center; height: 48px; padding: 0 20px; font-size: 14px; border: 1px solid var(--glim-ink); transition: background-color .12s, color .12s; }
+.btn:hover { background: var(--glim-green); }
+.btn.primary { background: var(--glim-blue); border-color: var(--glim-blue); color: #fff; }
+.btn.primary:hover { background: var(--glim-navy); border-color: var(--glim-navy); }
+
+/* ===== Typefaces: 한 줄씩, 가운데 이름표 + 큰 이미지 ===== */
+.tf-list { display: flex; flex-direction: column; gap: 24px; padding: 84px var(--pad) 160px; }
+.tf { display: flex; flex-direction: column; align-items: center; gap: 40px; padding: 40px 0 80px; }
+.tf .name { font-size: 14px; line-height: 22px; padding: 8px 16px; }
+.tf img { width: min(620px, 80vw); height: auto; }
+a.tf:hover .name { color: var(--glim-orange); }
+
+/* 서체 상세 */
+.full { width: 100%; height: auto; }
+.photos { display: grid; grid-template-columns: repeat(4, minmax(0, 290px)); gap: 16px; margin-bottom: 24px; }
+.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.related { display: flex; align-items: center; gap: 40px; flex-wrap: wrap; }
+.related .en { font-size: 48px; line-height: 56px; }
+
+/* ===== Program ===== */
+.prog { display: grid; grid-template-columns: minmax(280px, 560px) 1fr; gap: 64px; align-items: center; padding: 96px var(--pad); border-top: 1px solid var(--glim-ink); }
+.prog .num { font-size: 14px; color: var(--glim-blue); margin-bottom: 20px; }
+.prog .en { font-size: 48px; line-height: 56px; margin-top: 20px; }
+.prog .ko { font-size: 32px; line-height: 44px; font-weight: 700; margin-top: 12px; }
+.prog .status { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #6f6d82; margin: 20px 0; }
+.prog .dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--glim-ink); background: #fff; }
+.prog .dot.on { background: var(--glim-green); }
+.prog .shot { border: 1px solid var(--glim-ink); width: 100%; height: auto; }
+
+/* ===== Archive (스케치 격자 4열 320×205) ===== */
+.archive { display: grid; grid-template-columns: repeat(4, minmax(0, 320px)); column-gap: clamp(16px, 3.2vw, 55px); row-gap: clamp(24px, 3.8vw, 65px); justify-content: center; padding: 84px var(--pad) 160px; }
+.archive button { all: unset; cursor: zoom-in; display: block; aspect-ratio: 320 / 205; border: 1px solid var(--line); }
+.archive button:focus-visible { outline: 2px solid var(--glim-blue); outline-offset: 2px; }
+.archive img { width: 100%; height: 100%; object-fit: contain; } /* Fit — 사진 속 글자가 잘리지 않게 */
+.lightbox { border: none; padding: 32px; width: min(1200px, 92vw); height: min(820px, 88vh); margin: auto; }
+.lightbox::backdrop { background: rgba(11, 10, 20, .7); }
+.lightbox[open] { display: flex; flex-direction: column; gap: 16px; }
+.lightbox .lb-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.lightbox .lb-count { color: #6f6d82; margin-right: auto; }
+.lightbox button { font: inherit; font-size: 14px; height: 40px; padding: 0 16px; border: 1px solid var(--glim-ink); background: #fff; cursor: pointer; }
+.lightbox button:hover { background: var(--glim-green); }
+.lightbox .lb-img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+
+/* ===== Footer ===== */
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 40px var(--pad); border-top: 1px solid var(--line); font-size: 14px; }
+.foot .brand { display: flex; align-items: center; gap: 16px; }
+.foot .glim-logo { color: var(--glim-blue); }
+.foot .glim-logo i { width: 48px; height: 24px; }
+.foot .copy { color: #6f6d82; }
+
+/* ===== 좁은 화면 ===== */
+@media (max-width: 700px) { .archive { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 900px) {
+  .prog { grid-template-columns: 1fr; gap: 32px; }
+  .photos { grid-template-columns: repeat(2, 1fr); }
+  .hero .menu { position: relative; left: auto; top: auto; margin: 17px 0 0 calc(var(--pad) - 20px); }
+  .hero .title { position: relative; right: auto; top: auto; width: auto; text-align: left; padding: 0 var(--pad); margin-top: 32px; }
+  .menu a { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

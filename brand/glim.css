@@ -1,0 +1,40 @@
+/* 글림(GLIM) 공통 브랜드 — 인스턴트 한글 · 세벌식 메이커가 함께 쓴다.
+   기준: 글림 발표(서체·색) + 글림 웹 스케치(파란 상단 바, OCR A 메뉴).
+   - 한글 = Noto Sans KR(Noto Sans CJK 계열), 영문·숫자 = OCR A.
+     OCR A에는 한글이 없으므로 한 글꼴 목록으로 섞으면 라틴은 OCR A, 한글은 Noto로 나온다.
+     공백(U+0020)은 OCR A 범위에서 빼서 한글 문장의 띄어쓰기가 넓어지지 않게 했다.
+   - 서브색(보라·주황·초록)은 면·점·표시로. 초록은 흰 바탕 글자색으로 쓰지 않는다(대비 1.3:1). */
+
+@font-face { font-family: 'GLIM OCR A'; src: url('./OCRAStd.woff') format('woff'); font-weight: 100 900; unicode-range: U+0021-007E; font-display: swap; }
+@font-face { font-family: 'GLIM Noto Sans KR'; src: local('Noto Sans KR'), url('./NotoSansKR-Regular.subset.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'GLIM Noto Sans KR'; src: local('Noto Sans KR Medium'), url('./NotoSansKR-Medium.subset.woff') format('woff'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'GLIM Noto Sans KR'; src: local('Noto Sans KR Bold'), url('./NotoSansKR-Bold.subset.woff') format('woff'); font-weight: 700 900; font-display: swap; }
+
+:root {
+  --glim-blue: #1306F3;   /* 주요(웹 상단 바) */
+  --glim-navy: #252589;   /* 발표 주색 */
+  --glim-purple: #BD89FF;
+  --glim-orange: #FF9669;
+  --glim-green: #00FF51;
+  --glim-ink: #0b0a14;
+  --glim-font: 'GLIM OCR A', 'GLIM Noto Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --glim-font-ko: 'GLIM Noto Sans KR', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --glim-font-num: 'GLIM OCR A', ui-monospace, Menlo, monospace;
+}
+
+/* ===== 상단 바: 워드마크 + PROGRAM 메뉴 ===== */
+.glim-logo { display: inline-flex; align-items: center; color: #fff; flex: none; border-radius: 2px; }
+.glim-logo i { display: block; width: 56px; height: 28px; background: currentColor;
+  -webkit-mask: url('./glim-wordmark.svg') no-repeat center / contain; mask: url('./glim-wordmark.svg') no-repeat center / contain; }
+.glim-nav { display: flex; align-items: center; gap: 2px; font-family: var(--glim-font); font-size: 13px; white-space: nowrap; }
+.glim-nav .glim-cat { color: rgba(255,255,255,0.72); margin-right: 8px; letter-spacing: 0.02em; }
+.glim-nav a {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+  color: #fff; text-decoration: none; border-radius: 2px;
+  transition: background-color .12s, color .12s;
+}
+.glim-nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 #fff; }
+/* 호버 색 = 발표 색. 초록은 면(띠) + 검정 글자 */
+.glim-nav a:hover, .glim-nav a:focus-visible { background: var(--glim-green); color: var(--glim-ink); outline: none; }
+.glim-nav a[aria-current="page"]:hover { box-shadow: none; }
+.glim-logo:focus-visible, .glim-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

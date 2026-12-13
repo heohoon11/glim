@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sebeol Maker — 글림 GLIM</title>
+<link rel="icon" href="../brand/glim-wordmark.svg" />
+<link rel="stylesheet" href="../brand/glim.css" />
+<style>:root{--bg:#fff;--bg-sunken:#f5f4ff;--surface:#fff;--paper:#fff;--ink:var(--glim-ink);--ink-2:#3d3b52;--muted:#6f6d82;--muted-2:#a9a7bc;--border:#e4e3f0;--border-strong:#cfcde3;--blue:var(--glim-blue);--navy:var(--glim-navy);--tint:#f5f4ff;--green-fill:var(--glim-green);--green-mid:var(--glim-blue);--green-line:var(--glim-blue);--green-tint:#f5f4ff;--danger:var(--glim-orange);--font-ui:var(--glim-font);--font-num:var(--glim-font-num);--header-h:100px;--rail-w:340px}*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--font-ui);min-width:1100px}header,.fld,.brand,.btn{white-space:nowrap}header{overflow-x:auto}button,input{font:inherit;color:inherit}h2{letter-spacing:.01em;align-items:center;gap:8px;margin:0 0 12px;font-size:13px;display:flex}h2 .no{border:1px solid var(--ink);width:20px;height:20px;font-size:11px;font-family:var(--font-num);border-radius:50%;place-items:center;display:grid}h3{color:var(--ink-2);margin:28px 0 10px;font-size:12px;font-weight:600}header{z-index:10;background:var(--blue);color:#fff;align-items:center;gap:16px;height:56px;padding:0 16px 0 20px;display:flex;position:sticky;top:0}#fontbar{border-bottom:1px solid var(--border);background:var(--tint);white-space:nowrap;align-items:center;gap:20px;height:44px;padding:0 20px;display:flex;overflow-x:auto}#fontbar .tag{font-family:var(--font-num);color:var(--navy);font-size:11px}header .btn{color:#fff;background:0 0;border-color:#ffffff8c;border-radius:999px}header .btn:hover{background:#ffffff24;border-color:#fff}header .btn.primary{color:var(--blue);background:#fff;border-color:#fff;font-weight:700}header .btn.primary:disabled{color:var(--blue);background:#ffffff80}header #prog{color:#fff}header #prog .bar{background:#ffffff4d}header #prog .bar i{background:var(--green-fill)}.brand{margin-right:8px;font-size:15px;font-weight:700}.fld{color:var(--ink-2);align-items:center;gap:6px;font-size:12px;display:flex}.fld input{border:1px solid var(--border-strong);background:var(--paper);border-radius:4px;width:96px;height:28px;padding:0 8px}.fld input[type=number]{width:64px;font-family:var(--font-num)}.spacer{flex:1}.btn{border:1px solid var(--border-strong);background:var(--paper);cursor:pointer;white-space:nowrap;border-radius:4px;align-items:center;height:30px;padding:0 12px;font-size:12px;display:inline-flex}.btn:hover{border-color:var(--blue);color:var(--blue)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.primary:hover{color:#fff;background:#0e04bd}.btn.primary:disabled{background:var(--muted);border-color:var(--muted)}.btn:focus-visible,input:focus-visible,.jcell:focus-visible,.scard:focus-visible{outline:2px solid var(--green-mid);outline-offset:1px}#prog{color:var(--ink-2);align-items:center;gap:8px;font-size:11px;display:none}#prog .bar{background:var(--border);width:120px;height:3px}#prog .bar i{background:var(--green-line);width:0;height:100%;display:block}#workspace{grid-template-columns:var(--rail-w) 1fr;height:calc(100dvh - var(--header-h));display:grid}#rail{border-right:1px solid var(--border);background:var(--surface);padding:20px;overflow-y:auto}#rail section{margin-bottom:32px}#stage{padding:24px 32px 64px;overflow-y:auto}.btnrow{flex-wrap:wrap;gap:8px;margin-top:10px;display:flex}.note{color:var(--muted);margin:8px 0 0;font-size:11px}.note.warn{color:var(--ink)}.note.warn:before{content:"";background:var(--glim-orange);vertical-align:1px;width:8px;height:8px;margin-right:6px;display:inline-block}#jamoGrid{grid-template-columns:repeat(6,1fr);gap:6px;display:grid}.jcell{aspect-ratio:1;border:1px dashed var(--border-strong);background:var(--paper);cursor:pointer;color:var(--ink);border-radius:4px;place-items:center;padding:4px;display:grid;position:relative}.jcell.has{border-style:solid;border-color:var(--border-strong)}.jcell .ch{color:var(--muted);font-size:10px;position:absolute;top:2px;left:4px}.jcell svg{width:100%;height:100%}.jcell.err{border-color:var(--danger)}.jcell.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--glim-green)}.scard{border:1px solid var(--border);background:var(--paper);cursor:pointer;border-radius:4px;margin-bottom:8px;padding:10px 12px}.scard.sel{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--glim-green)}.scard .t{align-items:baseline;gap:6px;font-size:13px;font-weight:600;display:flex}.scard .t small{color:var(--muted);font-size:11px;font-weight:400}.scard .row{grid-template-columns:14px 1fr 56px;align-items:center;gap:8px;margin-top:6px;display:grid}.scard .row label{color:var(--muted);font-size:11px;font-family:var(--font-num)}input[type=range]{width:100%;accent-color:var(--green-mid);height:20px;margin:0}.num{border:1px solid var(--border);background:var(--surface);width:56px;height:24px;font-family:var(--font-num);text-align:right;border-radius:3px;padding:0 4px;font-size:11px}#tweak .chips{flex-wrap:wrap;gap:6px;margin-bottom:10px;display:flex}.chip{border:1px solid var(--border-strong);background:var(--paper);cursor:pointer;border-radius:4px;min-width:34px;height:30px;padding:0 8px;font-size:14px}.chip.sel{border-color:var(--green-line);background:var(--green-tint)}.chip.missing{opacity:.4}#checkBox .stat{border-bottom:1px solid var(--border);justify-content:space-between;padding:4px 0;font-size:12px;display:flex}#checkBox .stat b{font-family:var(--font-num)}#checkBox .stat.bad b{color:var(--ink);background:var(--glim-orange);padding:0 4px}.chars{flex-wrap:wrap;gap:4px;margin:8px 0 12px;display:flex}.chars button{border:1px solid var(--border);background:var(--paper);cursor:pointer;border-radius:3px;min-width:28px;height:28px;font-size:14px}.chars button:hover{border-color:var(--danger)}.stageTop{flex-wrap:wrap;align-items:flex-start;gap:32px;display:flex}#boardWrap{aspect-ratio:1;background:var(--paper);border:1px solid var(--border);flex:none;width:520px}.sizeRow{align-items:center;gap:8px;max-width:320px;margin:14px 0 4px;display:flex}.sizeRow label{white-space:nowrap;margin:0}.sizeRow output{font-family:var(--font-num);color:var(--muted);text-align:right;min-width:40px;font-size:11px}#boardWrap svg{touch-action:none;width:100%;height:100%;display:block}.side{flex:1;min-width:220px}.side label{color:var(--ink-2);margin-bottom:4px;font-size:12px;display:block}#testChar{text-align:center;border:1px solid var(--border-strong);background:var(--paper);border-radius:4px;width:80px;height:64px;font-size:40px}#phrase{border:1px solid var(--border-strong);background:var(--paper);border-radius:4px;width:100%;max-width:520px;height:32px;padding:0 10px}#desc{color:var(--ink-2);font-size:13px;font-family:var(--font-num);margin:12px 0}.legend{color:var(--muted);font-size:11px;line-height:1.7}.tiles{gap:8px;display:grid}#sampleSheet{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#allGrid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}#lineBox{background:var(--paper);border:1px solid var(--border-strong);min-height:60px;margin-top:10px;padding:12px 16px;overflow:auto hidden}#lineBox svg{touch-action:none;display:block}#lineBox .kh{fill:#0000;cursor:ew-resize}#lineBox .kh:hover{fill:#00ff5138}#lineBox .kh.sel{fill:#00ff5173}.kernBar{flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:10px;font-size:12px;display:flex}.kernBar .kPair{min-width:110px;font-size:13px;font-weight:600}.kernBar input[type=range]{width:160px}.kernBar .sep{background:var(--border-strong);width:1px;height:20px}.tile{aspect-ratio:1;background:var(--paper);border:1px solid var(--border);cursor:pointer;position:relative}.tile svg{width:100%;height:100%;display:block}.tile:hover{border-color:var(--blue)}.tile.bad{border-color:var(--danger)}.tile.cur{box-shadow:0 0 0 2px var(--green-mid)}.tile .lab{color:var(--muted-2);pointer-events:none;font-size:9px;position:absolute;top:1px;left:3px}#toast{background:var(--navy);color:#fff;z-index:50;border-radius:4px;padding:8px 16px;font-size:12px;display:none;position:fixed;bottom:20px;left:50%;transform:translate(-50%)}#toast.err{background:var(--glim-orange);color:var(--ink)}</style>
+  <script type="module" crossorigin src="assets/index-AhcgP1Fy.js"></script>
+</head>
+<body>
+<header>
+  <span class="glim-logo" role="img" aria-label="글림 GLIM"><i></i></span>
+  <nav class="glim-nav" aria-label="Program">
+    <span class="glim-cat">/Program</span>
+    <a href="../instant/">Instant Hangul</a>
+    <a href="./" aria-current="page">Sebeol Maker</a>
+  </nav>
+  <span class="spacer"></span>
+  <div id="prog"><span id="progLabel">0%</span><span class="bar"><i id="progBar"></i></span></div>
+  <button class="btn" id="undoBtn" title="Ctrl/Cmd+Z">되돌리기</button>
+  <button class="btn" id="saveBtn">프로젝트 저장</button>
+  <label class="btn" for="loadFile">불러오기</label>
+  <input type="file" id="loadFile" accept=".json,application/json" hidden />
+  <button class="btn primary" id="exportBtn">OTF 내보내기 (2,350자)</button>
+</header>
+<div id="fontbar" role="group" aria-label="폰트 전체 설정">
+  <span class="tag">Font settings</span>
+  <label class="fld">폰트 이름 <input id="fontName" value="Sebeol" spellcheck="false" /></label>
+  <label class="fld" title="모든 자모에 똑같이 적용되는 배율(비례는 그대로)">자모 배율 <input id="scale" type="number" step="0.05" min="0.2" max="3" value="0.8" /></label>
+  <label class="fld" title="SVG 1단위 = 폰트 몇 단위. 모든 자모에 똑같이 적용되어 자모끼리 크기 비율이 그대로 유지됩니다.">단위 배율 <input id="unit" type="number" step="0.01" min="0.01" value="1" /><span style="display:flex;align-items:center;gap:3px"><input type="checkbox" id="unitAuto" checked style="width:auto;height:auto" />자동</span></label>
+  <label class="fld" title="ㅐ ㅔ ㅙ 등 둘째 세로 모음과 앞 모음 사이 간격">겹모음 간격 <input id="gap2" type="number" step="2" min="-200" max="300" value="30" /></label>
+</div>
+
+<div id="workspace">
+  <aside id="rail">
+    <section>
+      <h2><span class="no">1</span>자모 올리기</h2>
+      <div id="jamoGrid"></div>
+      <div class="btnrow" style="align-items:center">
+        <span style="font-size:12px;color:var(--ink-2)">선택한 칸 <b id="cellName" style="font-size:15px">ㄱ</b></span>
+        <button class="btn" id="cellPick">파일 올리기</button>
+        <button class="btn" id="cellClear">비우기</button>
+      </div>
+      <p class="note" style="margin-top:6px"><b>칸을 누르고 Ctrl/Cmd+V</b>로 일러스트레이터 등에서 복사한 SVG를 바로 붙여넣을 수 있습니다. 붙여넣으면 다음 칸으로 넘어가니 ㄱ부터 순서대로 복사·붙여넣기를 반복하면 됩니다.</p>
+      <div class="btnrow">
+        <button class="btn" id="sampleBtn">샘플 자모 불러오기</button>
+        <label class="btn" for="multiFile">여러 파일 한꺼번에</label>
+        <input type="file" id="multiFile" accept=".svg,image/svg+xml" multiple hidden />
+      </div>
+      <p class="note" id="jamoStatus"></p>
+      <p class="note">파일 이름이 <b>ㄱ.svg</b>처럼 자모 한 글자면 자동으로 칸에 들어갑니다. 자모 크기는 SVG 좌표 그대로 읽고, 모든 자모에 같은 배율만 곱하니 크기 비율이 유지됩니다(헤더의 단위 배율).</p>
+    </section>
+    <section>
+      <h2><span class="no">2</span>슬롯 위치</h2>
+      <div id="slotCards"></div>
+      <div class="btnrow"><button class="btn" id="resetSlots">슬롯만 기본 배치로 다시 계산</button></div>
+      <p class="note">자모별 미세조정(3번)은 그대로 유지됩니다.</p>
+    </section>
+    <section id="tweak">
+      <h2><span class="no">3</span>자모별 미세조정</h2>
+      <div id="tweakBody"></div>
+    </section>
+    <section>
+      <h2><span class="no">4</span>검사</h2>
+      <div id="checkBox"></div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <div class="stageTop">
+      <div id="boardWrap"></div>
+      <div class="side">
+        <label for="testChar">확인할 글자</label>
+        <input id="testChar" maxlength="1" value="꿝" />
+        <div id="desc"></div>
+        <div class="sizeRow"><label for="boardSize">보드 크기</label><input id="boardSize" type="range" min="140" max="720" step="10" value="520" /><output id="boardSizeVal">520px</output></div>
+        <div class="legend">
+          보드의 번호 원을 끌어 슬롯을 옮길 수 있습니다.<br />
+          회색 점선 = 자모 영역, 연두 가로선 = 베이스라인(880).<br />
+          한 슬롯을 옮기면 그 슬롯을 쓰는 모든 글자가 같이 움직입니다.
+        </div>
+      </div>
+    </div>
+
+    <h3>문장 상자 · 커닝</h3>
+    <input id="phrase" value="한글 세벌식 꿈 값 괜찮아" spellcheck="false" placeholder="문장을 적어 보세요" />
+    <div id="lineBox"></div>
+    <div class="kernBar">
+      <span class="kPair" id="kernPairLabel">글자 사이를 눌러 선택</span>
+      <input id="kernRange" type="range" min="-300" max="300" step="1" value="0" />
+      <input id="kernNum" class="num" type="number" step="1" value="0" />
+      <button class="btn" id="kernClear">이 쌍 지우기</button>
+      <span class="sep"></span>
+      <label class="fld" title="글자끼리 잉크가 최소한 이만큼은 떨어지게 합니다(겹침 방지).">최소 간격 <input id="minGap" type="number" step="1" min="0" max="200" value="10" /></label>
+      <label class="fld" title="자동 커닝이 맞출 잉크 간격">목표 간격 <input id="autoGap" type="number" step="1" min="0" max="300" value="30" /></label>
+      <button class="btn" id="kernAuto">문장 자동 커닝</button>
+      <label class="fld">글자 크기 <input id="lineEm" type="range" min="60" max="260" step="10" value="130" style="width:90px" /></label>
+    </div>
+    <p class="note" id="kernInfo">글자 사이 빈 곳을 누르고 끌거나 ←/→ 키로 조절합니다. 너무 붙이면 글자가 겹치지 않는 곳에서 멈춥니다. 커닝은 OTF에 함께 담깁니다.</p>
+
+    <h3>대표 글자 (슬롯 조합 전부)</h3>
+    <div id="sampleSheet" class="tiles"></div>
+
+    <h3>전체 2,350자</h3>
+    <div id="allGrid" class="tiles"></div>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="../brand/glim.js"></script>
+</body>
+</html>

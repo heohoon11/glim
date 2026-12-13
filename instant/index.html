@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Instant Hangul — 글림 GLIM</title>
+<link rel="icon" href="../brand/glim-wordmark.svg"/>
+<link rel="stylesheet" href="../brand/glim.css"/>
+<style>
+  :root {
+    /* 색 시스템(글림 발표): 흰 바탕 · 주요 #1306F3 · 남색 #252589 · 서브 보라/주황/초록 */
+    --primary: var(--glim-blue); --navy: var(--glim-navy); --purple: var(--glim-purple); --orange: var(--glim-orange); --green: var(--glim-green);
+    --bg: #fff; --surface: #fff; --ink: var(--glim-ink);
+    --accent: var(--primary); --muted: #6f6d82; --border: #e4e3f0; --tint: #f5f4ff;
+    /* 서체: 영문·숫자 OCR A, 한글 Noto Sans KR */
+    font-family: var(--glim-font);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); height: 100vh; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button, input, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--purple); outline-offset: 1px; }
+
+  header {
+    height: 56px; padding: 0 16px 0 20px;
+    background: var(--primary); color: #fff;
+    display: flex; align-items: center; gap: 14px; white-space: nowrap;
+  }
+  header .glim-nav { margin-left: 6px; }
+  header .spacer { flex: 1; }
+  .head-btn { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.55); background: transparent; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .head-btn:hover { background: rgba(255,255,255,0.14); }
+  .head-btn.solid { background: #fff; border-color: #fff; color: var(--primary); }
+  .head-btn:disabled { opacity: 0.45; cursor: default; }
+
+  .layout { display: grid; grid-template-columns: 304px 1fr; height: calc(100vh - 56px); }
+
+  /* ===== 왼쪽 바 ===== */
+  .layout > aside { border-right: 1px solid var(--border); overflow-y: auto; font-size: 12px; min-width: 0; }
+  label { color: var(--muted); display: block; margin-bottom: 4px; font-size: 11.5px; }
+  input[type=text] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 20px; background: var(--surface); color: var(--ink); }
+  input[type=text]:focus { border-color: var(--primary); outline: none; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  select, input[type=number] { width: 100%; padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; background: var(--surface); color: var(--ink); }
+
+  .ctl { margin-top: 12px; }
+  .ctl-h { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .ctl-h label { margin: 0; }
+  .ctl-h span { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row span { font-size: 11px; color: var(--muted); min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 6px; }
+
+  /* 핵심: 문구 · 시드 · 진폭 — 스크롤해도 위에 남는다 */
+  #core { position: sticky; top: 0; z-index: 5; background: var(--tint); border-bottom: 1px solid var(--border); padding: 14px 16px 16px; }
+  .big { margin-top: 14px; }
+  .big .ctl-h label { font-size: 13px; font-weight: 800; color: var(--ink); }
+  .big .ctl-h span { font-size: 18px; font-weight: 800; color: var(--primary); }
+  .big input[type=range] { height: 22px; }
+  .big .ctl-h span { margin-left: auto; }
+  .onoff { margin-left: 10px; height: 22px; padding: 0 11px; border: none; border-radius: 999px; background: #dcdbe8; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
+  .onoff.on { background: var(--green); color: var(--ink); }
+  .seed-row { display: flex; align-items: center; gap: 6px; }
+  .seed-row input { flex: 1; min-width: 0; }
+  .step { width: 30px; height: 30px; flex: none; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 13px; color: var(--ink); }
+  .step:hover { border-color: var(--primary); color: var(--primary); }
+  #seedNames { font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 16px; }
+  .core-actions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 8px; margin-top: 12px; }
+
+  /* 접는 섹션 */
+  details.sec { border-bottom: 1px solid var(--border); }
+  details.sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 9px; padding: 13px 16px; font-size: 13px; font-weight: 800; user-select: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: ''; width: 9px; height: 9px; background: var(--dot, var(--purple)); }
+  details.sec > summary::after { content: '+'; margin-left: auto; font-size: 18px; font-weight: 400; color: var(--muted); line-height: 1; }
+  details.sec[open] > summary::after { content: '−'; }
+  details.sec > summary:hover { background: var(--tint); }
+  .sec-body { padding: 0 16px 16px; }
+  .sub { font-size: 11px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  .sub:first-child { margin-top: 0; }
+  .sec-title { font-size: 11px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .btn { min-height: 32px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 11.5px; cursor: pointer; color: var(--ink); text-align: center; transition: background 0.12s, border-color 0.12s; }
+  .btn:hover { background: var(--tint); border-color: var(--primary); }
+  .btn.active { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 700; }
+  .btn-accent { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+  .btn-accent:hover { background: #0e04bd; border-color: #0e04bd; }
+  .btn-wide { grid-column: 1 / -1; width: 100%; }
+  .btn.toggle { font-weight: 700; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; }
+  .btn.toggle::after { content: '끔'; font-size: 10.5px; padding: 2px 9px; border-radius: 999px; background: var(--border); color: var(--muted); }
+  .btn.toggle.on::after { content: '켬'; background: var(--green); color: var(--ink); }
+  .seg-fam { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .seg-fam .btn.on { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .check label { margin: 0; }
+
+  /* Drop zone */
+  #dropZone {
+    border: 1.5px dashed var(--border); border-radius: 5px;
+    padding: 12px; text-align: center; color: var(--muted);
+    cursor: pointer; transition: border-color 0.15s; font-size: 10px;
+  }
+  #dropZone.drag-over { border-color: var(--accent); }
+  #imgPreview {
+    max-width: 100%; max-height: 70px; object-fit: contain;
+    display: none; margin-top: 6px; border-radius: 3px;
+  }
+  #featureInfo { font-size: 9px; color: var(--muted); line-height: 1.7; margin-top: 5px; }
+
+  /* Main */
+  main { display: flex; flex-direction: column; padding: 16px; gap: 14px; overflow-y: auto; min-width: 0; }
+  #viabilityInfo { font-size: 10px; color: var(--muted); }
+
+  /* 결과창: 테두리·자·선 없이 흰 바탕에 글자만 (격자선은 켰을 때만) */
+  #phraseSVG {
+    background: var(--surface);
+    position: relative;
+    flex: 1 0 calc(100% - 40px); min-height: 280px; overflow: hidden;
+  }
+  /* 상태 문구·원본·가독성 판독은 접어 둔다 */
+  #resultDetails { font-size: 11px; color: var(--muted); }
+  #resultDetails summary { cursor: pointer; padding: 4px 0; color: var(--primary); font-weight: 600; }
+  #resultDetails[open] { display: flex; flex-direction: column; gap: 14px; }
+  /* Absolutely FILL the box (minus 20px breathing room) so the inline SVG can
+     NEVER exceed the container — independent of flex percentage-height quirks
+     (the old max-height:100% failed when the flex parent's height wasn't
+     "definite", clipping tall glyphs top/bottom). preserveAspectRatio="meet"
+     (SVG default) then scales the whole viewBox to fit inside, centered. */
+  #phraseSVG > svg {
+    position: absolute; top: 20px; left: 20px;
+    width: calc(100% - 40px); height: calc(100% - 40px);
+    display: block;
+  }
+
+  /* Glyph row */
+  .row-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  #glyphRow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .glyph-cell {
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 6px; text-align: center; background: var(--surface);
+  }
+  .glyph-cell span { font-size: 9px; color: var(--muted); display: block; margin-bottom: 3px; }
+  .glyph-cell svg { display: block; }
+
+  /* Legibility readout */
+  #legibilityRow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .leg-cell {
+    border: 1px solid var(--border); border-left-width: 3px; border-radius: 4px;
+    padding: 6px 8px; background: var(--surface); font-size: 10px; min-width: 132px;
+  }
+  .leg-head { font-size: 12px; margin-bottom: 4px; }
+  .leg-head b { font-size: 15px; }
+  .leg-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+  .leg-metrics { color: var(--muted); font-size: 9px; line-height: 1.5; }
+
+  hr { border: none; border-top: 1px solid var(--border); }
+
+  /* 랜덤 생성 모달 */
+  #galleryModal { position: fixed; inset: 0; z-index: 100; display: none; background: rgba(11,10,20,0.5); align-items: center; justify-content: center; }
+  .gal-panel { background: var(--surface); border-radius: 14px; width: min(1120px, 94vw); height: min(88vh, 920px); display: flex; flex-direction: column; box-shadow: 0 16px 60px rgba(0,0,0,0.3); overflow: hidden; }
+  .gal-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .gal-header h2 { font-size: 17px; font-weight: 800; white-space: nowrap; }
+  .gal-header #gallerySummary { font-size: 11.5px; color: var(--muted); flex: 1; min-width: 0; }
+  .gal-header .btn { white-space: nowrap; padding: 7px 14px; }
+  #galleryGrid { padding: 16px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: max-content; gap: 12px; align-content: start; flex: 1; min-height: 0; }
+  .gal-tile { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; background: #fff; transition: border-color 0.12s, transform 0.08s; display: flex; flex-direction: column; min-height: max-content; }
+  .gal-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .gal-thumb { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; height: 130px; flex: none; }
+  .gal-thumb svg { width: 100%; height: 100%; display: block; }
+  .gal-meta { padding: 7px 10px; border-top: 1px solid var(--border); font-size: 11px; }
+  .gal-label { color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ===== 모드 전환 + 획 크리에이터 ===== */
+  .app-switch { display: flex; border: 1px solid rgba(255,255,255,0.55); border-radius: 999px; overflow: hidden; margin-left: 6px; }
+  .app-switch button { padding: 7px 14px; border: none; background: transparent; color: #fff; cursor: pointer; font-size: 12px; font-weight: 600; font-family: inherit; }
+  .app-switch button.on { background: #fff; color: var(--primary); }
+  body[data-app="stroke"] .layout { display: none; }
+  body[data-app="instant"] #strokeStudio { display: none; }
+  body[data-app="stroke"] .instant-only { display: none; }
+  #brushBanner { display: none; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px; border: 1px solid var(--accent); border-radius: 8px; background: #fff; }
+  #brushBanner button { margin-left: auto; font-size: 10px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); cursor: pointer; }
+
+  #strokeStudio { height: calc(100vh - 56px); }
+  .ss-grid { display: grid; grid-template-columns: 280px 1fr; height: 100%; }
+  #ssRail { border-right: 1px solid var(--border); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 11px; }
+  #ssRail [hidden], #ssStage [hidden] { display: none !important; }
+  #ssDrop { border: 1.5px dashed var(--border); border-radius: 5px; padding: 18px 12px; text-align: center; color: var(--muted); cursor: pointer; font-size: 11px; line-height: 1.7; background: var(--surface); }
+  #ssDrop.drag-over, #ssDrop:hover { border-color: var(--accent); }
+  #ssPreview { display: none; max-width: 100%; max-height: 110px; object-fit: contain; margin-top: 8px; border-radius: 3px; border: 1px solid var(--border); background: #fff; }
+  .meter { display: grid; grid-template-columns: 42px 1fr 34px; align-items: center; gap: 8px; margin: 5px 0; font-size: 10.5px; }
+  .meter .bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .meter .bar i { display: block; height: 100%; background: var(--accent); }
+  .meter em { font-style: normal; font-size: 10px; color: var(--muted); text-align: right; }
+  .pal { display: flex; gap: 4px; margin-top: 8px; }
+  .pal i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--border); }
+  .mot { display: flex; gap: 4px; align-items: center; margin-top: 8px; font-size: 10px; color: var(--muted); }
+  .mot svg { background: #fff; border: 1px solid var(--border); border-radius: 3px; color: var(--ink); }
+
+  #ssStage { padding: 18px 22px 30px; overflow-y: auto; min-width: 0; }
+  .ss-empty { border: 1.5px dashed var(--border); border-radius: 8px; padding: 60px 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 2; background: var(--surface); }
+  .ss-empty b { color: var(--ink); font-size: 22px; display: block; margin-bottom: 8px; }
+  .ss-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ss-head h2 { font-size: 22px; font-weight: 700; }
+  .ss-head span { font-size: 12px; color: var(--muted); }
+  #ssCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .scard { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 10px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-width: 0; }
+  .scard:hover { border-color: var(--primary); }
+  .scard.selected { border: 2px solid var(--accent); padding: 9px; }
+  .scard-head { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+  .scard-star { color: var(--accent); font-size: 12px; }
+  .scard-lens { margin-left: auto; font-size: 9.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px; }
+  .scard-tiles { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); background: #fff; }
+  .scard-tiles .tile { aspect-ratio: 1; border: .5px solid var(--border); }
+  .scard-tiles .tile svg, .scard-sample svg, #ssPhrase svg { width: 100%; height: 100%; display: block; }
+  .scard-sample { border: 1px solid var(--border); background: #fff; height: 96px; display: flex; align-items: center; justify-content: center; padding: 4px; }
+  .scard-fit { position: relative; height: 3px; background: var(--border); margin: 2px 0 14px; }
+  .scard-fit i { display: block; height: 100%; background: var(--accent); }
+  .scard-fit span { position: absolute; right: 0; top: 6px; font-size: 9.5px; color: var(--muted); }
+  .scard-why { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 10px; color: #555; line-height: 1.5; }
+  .scard-why li::before { content: '· '; color: var(--accent); font-weight: 700; }
+  .ss-phrase-bar { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; }
+  .ss-phrase-bar input[type=text] { max-width: 240px; font-size: 18px; padding: 8px 12px; }
+  .ss-phrase-bar span { font-size: 10.5px; color: var(--muted); }
+  #ssPhrase { height: 250px; border: 1px solid var(--border); border-radius: 6px; background: #fff; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  /* 두 모드 모두 바는 항상 왼쪽 — 좁은 창에서도 위로 접지 않고 폭만 줄인다 */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 264px 1fr; }
+    .ss-grid { grid-template-columns: 230px 1fr; } #ssStage { padding: 14px 14px 24px; }
+    header .glim-cat { display: none; }
+  }
+  @media (max-width: 1100px) { header .glim-cat { display: none; } }
+  @media (max-width: 760px) { header .glim-nav { display: none; } .head-btn { padding: 0 10px; } }
+</style>
+  <script type="module" crossorigin src="assets/index-CBaZdytJ.js"></script>
+</head>
+<body data-app="instant">
+<header>
+  <span class="glim-logo" role="img" aria-label="글림 GLIM"><i></i></span>
+  <nav class="glim-nav" aria-label="Program">
+    <span class="glim-cat">/Program</span>
+    <a href="./" aria-current="page">Instant Hangul</a>
+    <a href="../sebeol/">Sebeol Maker</a>
+  </nav>
+  <div class="app-switch" id="appSwitch">
+    <button id="appModeInstant" class="on" title="글자 모양·재료·굵기를 다루는 인스턴트 한글">인스턴트 한글</button>
+    <button id="appModeStroke" title="사진 한 장에서 성격을 읽어 획 5개를 만들어요">획 크리에이터</button>
+  </div>
+  <span class="spacer"></span>
+  <button class="head-btn instant-only" id="undoBtn" title="되돌리기 (⌘Z)">되돌리기</button>
+  <button class="head-btn instant-only" id="resetAllBtn" title="모든 설정을 처음 화면 상태로 되돌려요. 불러온 폰트는 유지돼요.">초기화</button>
+  <button class="head-btn solid instant-only" id="downloadBtn" title="지금 화면의 결과를 SVG 벡터 파일로 저장해요">SVG 저장</button>
+</header>
+<div class="layout">
+  <aside>
+    <div id="core">
+      <div id="brushBanner"><span><b id="brushName">—</b> 획으로 쓰는 중</span><button id="brushClear" title="붓을 풀고 노토 글자로 돌아가요">해제</button></div>
+      <input type="text" id="textInput" value="글림" maxlength="20" aria-label="입력 문구"/>
+      <div class="big">
+        <div class="ctl-h"><label for="seedInput">시드</label><span id="seedVal">42</span></div>
+        <div class="seed-row">
+          <button class="step" id="seedPrev" title="이전 시드">‹</button>
+          <input type="range" id="seedInput" min="0" max="9999" value="42" step="1"/>
+          <button class="step" id="seedNext" title="다음 시드">›</button>
+        </div>
+      </div>
+      <div class="big">
+        <div class="ctl-h"><label for="ampInput">진폭</label><button class="onoff" id="ampToggle" aria-pressed="false" title="진폭(표현)을 켜고 꺼요. 값은 그대로 남아요.">끔</button><span id="ampVal">0.00</span></div>
+        <input type="range" id="ampInput" min="0" max="1" value="0" step="0.01"/>
+      </div>
+      <select id="techSelect" aria-label="표현 기법" style="margin-top:12px"></select>
+      <div id="seedNames">시드나 진폭을 움직여 보세요</div>
+      <div class="core-actions">
+        <button class="btn" id="seedRandom" title="시드 하나를 무작위로 골라요">무작위 시드</button>
+        <button class="btn btn-accent" id="galleryBtn" title="모양·획·재료·효과를 통째로 무작위 조합해 16개를 보여줘요">랜덤 생성</button>
+      </div>
+    </div>
+
+    <details class="sec" open style="--dot:var(--purple)">
+      <summary>모양</summary>
+      <div class="sec-body">
+        <button class="btn btn-wide toggle on" id="toggleGrid" title="아래 모양 변형을 켜고 꺼요">모양 변형</button>
+        <div class="sub">비례</div>
+        <div class="preset-grid">
+          <button class="btn" data-preset="identity" title="모양 변형만 원래대로">원래대로</button>
+          <button class="btn" data-preset="axisRemap" title="격자선을 직접 끌어 글자 비례를 바꿔요 (모든 글자에 똑같이 적용)">격자선 끌기</button>
+          <button class="btn" data-preset="narrowCenter" title="글자 가운데를 좁혀요">가운데 조임</button>
+          <button class="btn" data-preset="wideOuter" title="글자 양 끝을 넓혀요">양끝 벌림</button>
+          <button class="btn" data-preset="highXHeight" title="글자 속공간(높이)을 키워요">키 키우기</button>
+          <button class="btn" data-preset="wave-h" title="가로획이 물결치게 휘어요">파도 (가로)</button>
+          <button class="btn" data-preset="wave-v" title="세로획이 물결치게 휘어요">파도 (세로)</button>
+        </div>
+        <div class="sub">네모 블록</div>
+        <div class="preset-grid">
+          <button class="btn" data-preset="mod-square">사각</button>
+          <button class="btn" data-preset="mod-round">둥근 사각</button>
+          <button class="btn" data-preset="mod-dot">도트</button>
+          <button class="btn" data-preset="mod-diamond">마름모</button>
+        </div>
+        <div id="moduleParams" style="display:none">
+          <div class="ctl"><label>블록 칸수</label><div class="row"><input type="range" id="modCells" min="6" max="40" step="1" value="16"/><span id="modCellsVal">16</span></div></div>
+          <div class="ctl"><label>모서리 둥글림</label><div class="row"><input type="range" id="modRound" min="0" max="1" step="0.05" value="0"/><span id="modRoundVal">0.00</span></div></div>
+          <div class="ctl"><label>채움 민감도</label><div class="row"><input type="range" id="modCoverage" min="0.1" max="0.9" step="0.05" value="0.5"/><span id="modCoverageVal">0.50</span></div></div>
+        </div>
+        <div class="sub">각지게 깎기</div>
+        <div class="preset-grid three">
+          <button class="btn" data-preset="facet-hex">60°</button>
+          <button class="btn" data-preset="facet-diag">45°</button>
+          <button class="btn" data-preset="facet-rect">직각</button>
+        </div>
+        <div id="facetParams" style="display:none">
+          <div class="ctl"><label>깎는 거칠기</label><div class="row"><input type="range" id="facetEps" min="0.01" max="0.1" step="0.005" value="0.025"/><span id="facetEpsVal">0.025</span></div></div>
+        </div>
+        <div class="sub">한 줄 굵기</div>
+        <div class="preset-grid">
+          <button class="btn" data-preset="skel-mono">모노라인</button>
+          <button class="btn" data-preset="skel-grid">사각 격자</button>
+          <button class="btn" data-preset="skel-iso">60° 격자</button>
+          <button class="btn" data-preset="skel-circuit">회로 보드</button>
+        </div>
+        <div id="skelParams" style="display:none">
+          <div class="ctl"><label>획 굵기</label><div class="row"><input type="range" id="skelWidth" min="0.015" max="0.10" step="0.003" value="0.042"/><span id="skelWidthVal">0.042</span></div></div>
+          <div class="ctl"><label>격자 칸수 (0 = 맞추지 않음)</label><div class="row"><input type="range" id="skelCells" min="0" max="24" step="1" value="0"/><span id="skelCellsVal">0</span></div></div>
+          <div class="ctl"><label>격자에 맞추는 강도</label><div class="row"><input type="range" id="skelSnap" min="0" max="1" step="0.05" value="0"/><span id="skelSnapVal">0.00</span></div></div>
+          <div class="ctl preset-grid">
+            <select id="skelLattice"><option value="square">사각</option><option value="diagonal">대각</option><option value="iso">60°</option><option value="hex">육각</option></select>
+            <select id="skelCap"><option value="round">둥근 끝</option><option value="flat">평 끝</option></select>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec" style="--dot:var(--orange)">
+      <summary>재료</summary>
+      <div class="sec-body">
+        <button class="btn btn-wide toggle" id="toggleRender" title="글자를 점·타일 같은 재료로 다시 그려요">점·타일로 그리기</button>
+        <div class="sub">종류</div>
+        <div class="preset-grid">
+          <button class="btn" data-render="rs-halftone">하프톤</button>
+          <button class="btn" data-render="rs-dotmatrix">도트</button>
+          <button class="btn" data-render="rs-ring">링</button>
+          <button class="btn" data-render="rs-hex">육각</button>
+          <button class="btn" data-render="rs-pixel">픽셀</button>
+          <button class="btn" data-render="rs-sudo">둥근 타일</button>
+          <button class="btn" data-render="rs-tri">삼각</button>
+          <button class="btn" data-render="rs-seigaiha">중첩원</button>
+          <button class="btn" data-render="rs-blob">방울</button>
+          <button class="btn" data-render="rs-bar">막대 해치</button>
+        </div>
+        <div id="renderParams" style="display:none">
+          <div class="ctl"><label>모양</label>
+            <select id="rsPrimitive"><option value="dot">점</option><option value="ring">링</option><option value="square">사각</option><option value="roundSquare">둥근 사각</option><option value="hex">육각</option><option value="triangle">삼각</option><option value="concentric">중첩원</option><option value="blob">방울</option><option value="bar">막대</option></select></div>
+          <div class="ctl preset-grid">
+            <div><label>배열</label><select id="rsLattice"><option value="square">사각</option><option value="hex">육각</option><option value="isoTri">삼각</option><option value="jitter">흩뿌림</option></select></div>
+            <div><label>크기</label><select id="rsSizeMode"><option value="halftone">망점</option><option value="const">일정</option><option value="gradient">점점 크게</option></select></div>
+          </div>
+          <div class="ctl"><label>간격</label><div class="row"><input type="range" id="rsPitch" min="0.025" max="0.16" step="0.005" value="0.06"/><span id="rsPitchVal">0.060</span></div></div>
+          <div class="ctl"><label>흔들림</label><div class="row"><input type="range" id="rsJitter" min="0" max="1" step="0.05" value="0"/><span id="rsJitterVal">0.00</span></div></div>
+          <div class="ctl"><label>뭉침</label><div class="row"><input type="range" id="rsMerge" min="0" max="1" step="0.05" value="0"/><span id="rsMergeVal">0.00</span></div></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec" style="--dot:var(--green)">
+      <summary>굵기·비례</summary>
+      <div class="sec-body">
+        <div class="seg-fam">
+          <button class="btn toggle-fam on" id="famSans" title="노토 산스 KR">산스</button>
+          <button class="btn toggle-fam" id="famSerif" title="노토 세리프 KR">세리프</button>
+        </div>
+        <div class="ctl"><div class="ctl-h"><label>굵기</label><span id="weightVal">1.00</span></div><input type="range" id="weightInput" min="0.7" max="2.0" value="1.0" step="0.05"/></div>
+        <div class="ctl"><div class="ctl-h"><label title="오른쪽 = 세로획 굵게, 왼쪽 = 가로획 굵게">대비 (가로 ↔ 세로)</label><span id="contrastVal">0.15</span></div><input type="range" id="contrastInput" min="-1" max="1" value="0.15" step="0.05"/></div>
+        <div class="ctl"><div class="ctl-h"><label>통통하게</label><span id="inflateVal">0.00</span></div><input type="range" id="inflateInput" min="0" max="1" value="0" step="0.05"/></div>
+        <div class="ctl"><div class="ctl-h"><label>가로폭</label><span id="widthVal">1.00</span></div><input type="range" id="widthInput" min="0.7" max="1.5" value="1.0" step="0.05"/></div>
+        <div class="ctl"><div class="ctl-h"><label>기울기</label><span id="shearVal">0°</span></div><input type="range" id="shearInput" min="-30" max="30" value="0" step="1"/></div>
+        <div class="ctl"><div class="ctl-h"><label>무게중심 (위 ↔ 아래)</label><span id="gravityVal">0.00</span></div><input type="range" id="gravityInput" min="-1" max="1" value="0" step="0.05"/></div>
+        <div class="ctl"><label>모서리</label><select id="cornerMode"><option value="sharp">각진</option><option value="round">둥근</option><option value="chamfer">모딴</option></select></div>
+        <div class="ctl"><div class="ctl-h"><label>화면 글씨 크기</label><span id="displayScaleVal">1.4×</span></div><input type="range" id="displayScale" min="0.6" max="3" step="0.1" value="1.4"/></div>
+        <div class="ctl">
+          <label class="btn btn-wide" for="fontFile" style="display:block;color:var(--ink);margin:0">OTF/TTF 폰트 불러오기</label>
+          <input type="file" id="fontFile" accept=".otf,.ttf,font/otf,font/ttf" style="display:none"/>
+          <div id="fontLabel" class="hint">현재 폰트: —</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec" style="--dot:var(--purple)">
+      <summary>효과</summary>
+      <div class="sec-body" id="fxMount"></div>
+    </details>
+
+    <details class="sec" style="--dot:var(--orange)">
+      <summary>사진으로 만들기</summary>
+      <div class="sec-body">
+        <div id="dropZone">사진을 끌어 놓거나 눌러서 고르기<br/><small>분석해서 모양·굵기를 자동으로 정해요</small></div>
+        <img id="imgPreview" alt=""/>
+        <div id="featureInfo"></div>
+      </div>
+    </details>
+
+    <details class="sec" style="--dot:var(--green)">
+      <summary>고급</summary>
+      <div class="sec-body">
+        <label>읽힘 검사</label>
+        <select id="gateMode">
+          <option value="inspect" selected>점수만 보기</option>
+          <option value="enforce">안 읽히면 원본으로 되돌리기</option>
+          <option value="off">검사 안 함</option>
+        </select>
+        <div class="ctl"><label>자유도 (또렷하게 ↔ 과감하게)</label><div class="row"><input type="range" id="gateBudget" min="0" max="1" step="0.05" value="0.5"/><span id="gateBudgetVal">0.50</span></div></div>
+        <div class="ctl"><label>검사에서 뺄 글자 번호 (-1 = 없음)</label><input type="number" id="gateSignature" value="-1" min="-1" max="19"/></div>
+        <div class="check"><input type="checkbox" id="overlayToggle"/><label for="overlayToggle">격자선 보기</label></div>
+        <div class="ctl"><label>직접 편집 방식</label>
+          <div class="preset-grid">
+            <select id="editModeSel"><option value="axis">격자선 끌기</option><option value="anchor">획 끝·모서리 끌기</option></select>
+            <select id="anchorScopeSel"><option value="all">모든 글자</option><option value="glyph">이 글자만</option></select>
+          </div>
+        </div>
+        <div class="ctl"><button class="btn btn-wide" id="resetEditsBtn">끌어서 고친 것 지우기</button></div>
+      </div>
+    </details>
+
+    <!-- 화면에서 뺀 옛 컨트롤 (결과가 안 보이거나 글자가 깨지던 것). 상태 동기화 코드가 id를 쓰므로 유지 -->
+    <div id="legacyControls" hidden>
+      <select id="outputMode"><option value="displace"></option><option value="levelset"></option><option value="conformal"></option><option value="flow"></option></select>
+      <select id="scopeMode"><option value="glyph"></option><option value="phrase"></option></select>
+      <select id="treeType"><option value="axisRemap"></option><option value="wave"></option><option value="radial"></option><option value="conformal"></option><option value="noise"></option><option value="complex"></option></select>
+      <div id="waveParams"><input type="range" id="waveKX" min="0" max="8" value="2"/><span id="waveKXVal"></span><input type="range" id="waveKY" min="0" max="8" value="0"/><span id="waveKYVal"></span><input type="range" id="wavePhase" min="0" max="6.28" step="0.1" value="0"/><span id="wavePhaseVal"></span></div>
+      <div id="radialParams"><input type="range" id="radialCX" min="0" max="1" step="0.05" value="0.5"/><span id="radialCXVal"></span><input type="range" id="radialCY" min="0" max="1" step="0.05" value="0.5"/><span id="radialCYVal"></span></div>
+      <div id="conformalParams"><input type="range" id="confPower" min="2" max="7" value="2"/><span id="confPowerVal"></span></div>
+      <div id="noiseParams"><input type="range" id="noiseFreq" min="1" max="12" step="0.5" value="4"/><span id="noiseFreqVal"></span></div>
+      <input type="range" id="confBias" min="0" max="1" step="0.05" value="0.5"/><span id="confBiasVal"></span>
+      <select id="symmetryGroup"><option value="C1"></option><option value="Cn"></option><option value="Dn"></option></select>
+      <div id="symmetryNWrap"><input type="number" id="symmetryN" value="4"/></div>
+      <input type="range" id="squareInput" min="0" max="1" step="0.05" value="0"/><span id="squareVal"></span>
+      <select id="terminalMode"><option value="beak"></option><option value="spike"></option><option value="round"></option><option value="flat"></option><option value="slab"></option><option value="ball"></option><option value="didone"></option></select>
+      <input type="range" id="notchInput" min="0.12" max="0.78" step="0.02" value="0.36"/><span id="notchVal"></span>
+    </div>
+  </aside>
+
+  <main>
+    <!-- 문구 SVG + (켰을 때만) 격자 오버레이 -->
+    <div id="phraseSVG">
+      <div style="color:var(--muted);font-size:12px">로딩 중…</div>
+    </div>
+
+    <details id="resultDetails">
+    <summary>원본·가독성 검사 보기</summary>
+    <div id="viabilityInfo"></div>
+
+    <!-- 노토산스 원본 (변형 기준) -->
+    <div class="row-label">노토산스 원본 (변형 기준 — 위는 이걸 변형한 것)</div>
+    <div id="glyphRow"></div>
+
+    <!-- 가독성 게이트 판독 -->
+    <div class="row-label">가독성 게이트 — <span id="legibilitySummary" style="text-transform:none;letter-spacing:0">—</span></div>
+    <div id="legibilityRow"></div>
+    </details>
+  </main>
+</div>
+
+<!-- ============ 획 크리에이터 ============ -->
+<section id="strokeStudio">
+  <div class="ss-grid">
+    <aside id="ssRail">
+      <section>
+        <div class="sec-title">1 · 사진 올리기</div>
+        <div id="ssDrop">사진 한 장을 올려요<br/><small>드래그하거나 눌러서 고르기</small></div>
+        <img id="ssPreview" alt=""/>
+      </section>
+      <section id="ssTraitsGrp" hidden>
+        <div class="sec-title">2 · 읽은 성격 (사진에서 잰 값)</div>
+        <div id="ssTraits"></div><div id="ssPalette"></div><div id="ssMotifs"></div>
+      </section>
+      <section id="ssTuneGrp" hidden>
+        <div class="sec-title">3 · 고른 획 다듬기 <span id="ssTuneName" style="text-transform:none;letter-spacing:0"></span></div>
+        <label>굵기</label>
+        <div class="row"><input type="range" id="ssWidth" min="0.03" max="0.12" step="0.002" value="0.06"/><span id="ssWidthVal">0.060</span></div>
+        <label style="margin-top:5px" title="납작닙: 이 각도 방향 획은 가늘고 직각은 굵어요">닙 각도</label>
+        <div class="row"><input type="range" id="ssNibAngle" min="-80" max="80" step="1" value="0"/><span id="ssNibAngleVal">0°</span></div>
+        <label style="margin-top:5px">닙 대비 (0 = 한 줄 굵기)</label>
+        <div class="row"><input type="range" id="ssNibContrast" min="0" max="1" step="0.05" value="0"/><span id="ssNibContrastVal">0.00</span></div>
+        <label style="margin-top:5px">끝모양 크기</label>
+        <div class="row"><input type="range" id="ssTermSize" min="0" max="8" step="0.1" value="1"/><span id="ssTermSizeVal">1.0</span></div>
+        <label style="margin-top:5px">가장자리 세기</label>
+        <div class="row"><input type="range" id="ssEdgeAmp" min="0" max="2" step="0.05" value="0"/><span id="ssEdgeAmpVal">0.00</span></div>
+      </section>
+      <section id="ssActGrp" hidden>
+        <div class="preset-grid">
+          <button class="btn btn-accent btn-wide" id="ssUseBtn" style="padding:10px" title="이 획으로 한글을 쓰고 인스턴트 한글 모드로 돌아가요">이 획으로 한글 쓰기 →</button>
+          <button class="btn btn-wide" id="ssSvgBtn" title="가로획·세로획·꺾임·고리 견본을 SVG로 저장해요">견본 SVG 받기</button>
+        </div>
+      </section>
+    </aside>
+    <main id="ssStage">
+      <div class="ss-empty" id="ssEmpty">
+        <b>사진 한 장이면, 획 다섯 개가 나와요</b>
+        사진 속 물체의 윤곽·각도·결·도형·리듬을 읽어서<br/>
+        붓·펜·칼·끌 등 40여 가지 쓰기 도구 중 가장 잘 맞는 다섯을 골라줘요.<br/>
+        왼쪽에서 사진을 올려 보세요.
+      </div>
+      <div id="ssResult" hidden>
+        <div class="ss-head"><h2>사진에서 나온 획 5</h2><span id="ssSummary"></span></div>
+        <div id="ssCards"></div>
+        <div class="ss-phrase-bar">
+          <input type="text" id="ssText" value="글림" maxlength="12"/>
+          <span>← 고른 획으로 쓴 글자 (문구를 바꿔 보세요)</span>
+        </div>
+        <div id="ssPhrase"></div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- 랜덤 생성 모달 -->
+<div id="galleryModal">
+  <div class="gal-panel">
+    <div class="gal-header">
+      <h2>랜덤 생성</h2>
+      <span id="gallerySummary">—</span>
+      <button class="btn btn-accent" id="galleryRegen">다시 생성</button>
+      <button class="btn" id="galleryClose">닫기</button>
+    </div>
+    <div id="galleryGrid"></div>
+  </div>
+</div>
+
+<script>
+// Slider value labels
+['weight','width'].forEach(id => {
+  const inp = document.getElementById(id + 'Input');
+  const lbl = document.getElementById(id + 'Val');
+  if (inp && lbl) inp.addEventListener('input', () =>
+    lbl.textContent = parseFloat(inp.value).toFixed(2)
+  );
+});
+
+// Drop zone click → file picker
+document.getElementById('dropZone').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const dt = new DataTransfer(); dt.items.add(file);
+    document.getElementById('dropZone')
+      .dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true }));
+    const pr = document.getElementById('imgPreview');
+    pr.src = URL.createObjectURL(file); pr.style.display = 'block';
+  };
+  inp.click();
+});
+</script>
+<script src="../brand/glim.js"></script>
+</body>
+</html>
