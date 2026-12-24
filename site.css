@@ -100,6 +100,13 @@ a.tf:hover .name { color: var(--glim-orange); }
 .lightbox button:hover { background: var(--glim-green); }
 .lightbox .lb-img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 
+/* ===== About: 브랜드 가이드라인 (한 쪽씩 화면 폭 가득, 누르면 원본 크기) ===== */
+body[data-page="about"] .subhead { padding-bottom: 32px; }
+.guide a { display: block; }
+.guide a:focus-visible { outline-offset: -4px; }
+.guide img { width: 100%; height: auto; }
+.guide a + a { border-top: 1px solid var(--line); }
+
 /* ===== Footer ===== */
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 40px var(--pad); border-top: 1px solid var(--line); font-size: 14px; }
 .foot .brand { display: flex; align-items: center; gap: 16px; }
